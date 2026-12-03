@@ -5,7 +5,7 @@ const states = {running:"En cours",done:"Terminé",paused:"En pause",correction:
 const formatter = new Intl.DateTimeFormat("fr-MA",{timeZone:"Africa/Casablanca",dateStyle:"short",timeStyle:"short"});
 const norm = (value) => value.normalize("NFD").replace(/\p{Diacritic}/gu,"").toLowerCase().trim().replace(/\s+/g," ");
 const missing = "Non renseigné";
-let snapshot, canViewDetails=false, page=1, totalPages=1, isLoading=false;
+let snapshot, canViewDetails=false, unassignedOnly=false, page=1, totalPages=1, isLoading=false;
 const pageSize=20;
 const group = (value) => {
   const s=norm(value);
@@ -71,23 +71,38 @@ function scoped(row) {
   && (!person.value || (row.person||"_")===person.value)
   && (!search.value.trim() || norm([row.lesson,row.person,row.status,row.kind,row.cell,...(row.fields??[]).map(x=>x.value)].join(" ")).includes(norm(search.value)));
 }
+const unassignedStoryboard = (row) => Boolean(row.storyboardLinked ?? row.storyboard) && !row.person.trim();
+
 function render() {
  const scopedRows=snapshot.rows.filter(scoped);
+ const statusRows=unassignedOnly?scopedRows.filter(unassignedStoryboard):scopedRows;
  const summary=id("status-board");
- const focus=summary.contains(document.activeElement)?document.activeElement.dataset.status:null;
+ const focus=summary.contains(document.activeElement)?document.activeElement.dataset.card:null;
  summary.replaceChildren();
  for(const key of ["running","done","paused","correction"]) {
-  const num=scopedRows.filter(r=>group(r.status)===key).length;
+  const num=statusRows.filter(r=>group(r.status)===key).length;
   const button=node("button",undefined,"stat "+key);
   button.type="button";
   button.dataset.status=key;
+  button.dataset.card=key;
   button.setAttribute("aria-pressed",String(statusFilter.value===key));
   button.append(node("span",states[key]),node("strong",String(num),"value"));
   button.addEventListener("click",()=>{statusFilter.value=statusFilter.value===key?"":key;page=1;render();});
   summary.append(button);
   if(focus===key)button.focus({preventScroll:true});
  }
- const results=scopedRows.filter(r=>!statusFilter.value || group(r.status)===statusFilter.value)
+ const matchesStatus = (r) => !statusFilter.value || group(r.status)===statusFilter.value;
+ const available = scopedRows.filter(r=>matchesStatus(r) && unassignedStoryboard(r));
+ const noVideo = available.filter(r=>!(r.videoLinked ?? r.video)).length;
+ const unassigned = node("button",undefined,"stat unassigned");
+ unassigned.type="button";
+ unassigned.dataset.card="unassigned";
+ unassigned.setAttribute("aria-pressed",String(unassignedOnly));
+ unassigned.append(node("span","Storyboards non attribués"),node("strong",String(available.length),"value"),node("span",noVideo+" sans vidéo liée","stat-context"));
+ unassigned.addEventListener("click",()=>{unassignedOnly=!unassignedOnly;page=1;render();});
+ summary.append(unassigned);
+ if(focus==="unassigned")unassigned.focus({preventScroll:true});
+ const results=statusRows.filter(matchesStatus)
   .sort((a,b)=>a.period-b.period || a.week-b.week);
  const scopedTabs=snapshot.scopes.filter(s=>(!period.value || String(s.period)===period.value) && (!week.value || String(s.week)===week.value)).length;
  totalPages=Math.max(1,Math.ceil(results.length/pageSize));
