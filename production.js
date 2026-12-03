@@ -88,7 +88,7 @@ function render() {
   if(focus===key)button.focus({preventScroll:true});
  }
  const results=scopedRows.filter(r=>!statusFilter.value || group(r.status)===statusFilter.value)
-  .sort((a,b)=>a.period-b.period || a.week-b.week || Number(a.cell.slice(1))-Number(b.cell.slice(1)));
+  .sort((a,b)=>a.period-b.period || a.week-b.week);
  const scopedTabs=snapshot.scopes.filter(s=>(!period.value || String(s.period)===period.value) && (!week.value || String(s.week)===week.value)).length;
  totalPages=Math.max(1,Math.ceil(results.length/pageSize));
  page=Math.min(page,totalPages);
