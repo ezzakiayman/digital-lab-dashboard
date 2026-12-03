@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Suivi de la production des vidéos Digital Lab par période, semaine et statut.">
+<title>Production | Digital Lab</title>
+<link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./production.css">
+<script src="./production.js" defer></script>
+</head>
+<body>
+<header class="top"><div class="frame masthead">
+<a class="brand" href="./">Digital Lab</a>
+<nav aria-label="Navigation principale"><a href="./" aria-current="page">Production</a><a href="./videos.html">Vidéos validées</a></nav>
+<div class="sync"><span id="sync" role="status">Connexion au suivi…</span><button id="reload" type="button" aria-label="Recharger les données" title="Recharger les données">↻</button></div>
+</div></header>
+<main class="frame">
+<div class="production-intro"><div><h1>Suivi de production</h1><p>Suivez les vidéos du collège, de la préparation à la livraison.</p></div><a id="signin" class="signin" href="https://digital-lab-suivi-production.sablestoat1.chatgpt.site/signin-with-chatgpt?return_to=%2F" target="_top" hidden>Accès aux sources</a></div>
+<p id="availability" role="status" class="availability" hidden></p>
+<section id="content" hidden>
+<div class="selection">
+<label>Période<select id="period"><option value="">Toutes les périodes</option></select></label>
+<label>Semaine<select id="week"><option value="">Toutes les semaines</option></select></label>
+<label>Niveau<select id="level"><option value="">Tous les niveaux</option></select></label>
+<label>Format<select id="kind"><option value="">VM et VDP</option><option>VM</option><option>VDP</option></select></label>
+<label>Responsable<select id="person"><option value="">Tous les responsables</option></select></label>
+</div>
+<div class="status-board" id="status-board" aria-label="Filtrer par statut"></div>
+<section class="production-table" aria-labelledby="registry"><div class="table-head"><div><h2 id="registry">Registre des vidéos</h2><p id="count" role="status"></p></div><div class="table-controls"><label>Statut<select id="statusFilter"><option value="">Tous les statuts</option></select></label><label>Rechercher<input id="search" type="search" placeholder="Leçon, fichier, responsable…"></label></div></div>
+<div class="table-scroll" tabindex="0" aria-label="Registre des vidéos"><table><thead><tr><th scope="col">Période / semaine</th><th scope="col">Leçon</th><th scope="col">Niveau</th><th scope="col">Format</th><th scope="col">Responsable</th><th scope="col">Statut</th><th scope="col">Fichiers</th><th scope="col" id="detailHeading" hidden>Détail</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="pagination"><button type="button" id="prev">Précédent</button><span id="page"></span><button type="button" id="next">Suivant</button></div></section>
+<footer>Source Google Sheets. Les statuts sont ceux déclarés dans le suivi. Heures affichées en heure de Casablanca.</footer>
+</section>
+<dialog id="dialog"><div class="dialog-head"><div><h2 id="detailTitle">Détail de la ligne</h2><p id="detailCaption"></p></div><form method="dialog"><button type="submit">Fermer</button></form></div><dl id="fields"></dl><a id="sheet" target="_blank" rel="noopener noreferrer">Ouvrir la ligne dans Google Sheets</a></dialog>
+</main>
+</body></html>
