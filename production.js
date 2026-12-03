@@ -5,7 +5,7 @@ const states = {running:"En cours",done:"Terminé",paused:"En pause",correction:
 const formatter = new Intl.DateTimeFormat("fr-MA",{timeZone:"Africa/Casablanca",dateStyle:"short",timeStyle:"short"});
 const norm = (value) => value.normalize("NFD").replace(/\p{Diacritic}/gu,"").toLowerCase().trim().replace(/\s+/g," ");
 const missing = "Non renseigné";
-let snapshot, canViewDetails=false, unassignedOnly=false, page=1, totalPages=1, isLoading=false;
+let snapshot, canViewDetails=false, unassignedOnly=new URLSearchParams(location.search).get("non-attribues")==="1", page=1, totalPages=1, isLoading=false;
 const pageSize=20;
 const group = (value) => {
   const s=norm(value);
@@ -99,7 +99,15 @@ function render() {
  unassigned.dataset.card="unassigned";
  unassigned.setAttribute("aria-pressed",String(unassignedOnly));
  unassigned.append(node("span","Storyboards non attribués"),node("strong",String(available.length),"value"),node("span",noVideo+" sans vidéo liée","stat-context"));
- unassigned.addEventListener("click",()=>{unassignedOnly=!unassignedOnly;page=1;render();});
+ unassigned.addEventListener("click",()=>{
+  unassignedOnly=!unassignedOnly;
+  const url=new URL(location.href);
+  if(unassignedOnly)url.searchParams.set("non-attribues","1");
+  else url.searchParams.delete("non-attribues");
+  history.replaceState(null,"",url);
+  page=1;
+  render();
+ });
  summary.append(unassigned);
  if(focus==="unassigned")unassigned.focus({preventScroll:true});
  const results=statusRows.filter(matchesStatus)

@@ -93,3 +93,6 @@ footer{margin-top:16px}
 button:active:enabled{transform:translateY(1px)}
 @media(prefers-reduced-motion:reduce){button:active:enabled{transform:none}}
 @media(max-width:550px){.totals>div{padding-inline:12px}.totals dd{font-size:clamp(18px,5.2vw,24px)}}
+
+.production-shortcut{display:inline-block;margin-top:12px;padding:8px 12px;border:1px solid var(--stroke);border-radius:6px;background:var(--mint-tint);color:var(--ink);text-decoration:none;font-weight:650}
+.production-shortcut:hover{text-decoration:underline}
