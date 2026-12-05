@@ -10,7 +10,7 @@
 <body>
 <header class="top"><div class="frame masthead">
 <a class="brand" href="./">Digital Lab</a>
-<nav aria-label="Navigation principale"><a href="./" aria-current="page">Production</a><a href="./videos.html">Vidéos validées</a></nav>
+<nav aria-label="Navigation principale"><a href="./" aria-current="page">Production</a><a href="./videos.html">Vidéos validées</a><a href="./cadence.html">Cadence</a></nav>
 <div class="sync"><span id="sync" role="status">Connexion au suivi…</span><button id="reload" type="button" aria-label="Recharger les données" title="Recharger les données">↻</button></div>
 </div></header>
 <main class="frame">
@@ -26,7 +26,7 @@
 </div>
 <div class="status-board" id="status-board" aria-label="Filtrer par statut"></div>
 <section id="cadence" aria-labelledby="paceTitle">
-<div class="paceTop"><h2 id="paceTitle">Cadence de production</h2><select id="measure" aria-label="Indicateur par semaine"><option value="done">Vidéos terminées</option><option value="linked">Vidéos liées</option><option value="running">En cours</option><option value="correction">En correction</option><option value="left">Reste à terminer</option></select></div>
+<div class="paceTop"><h2 id="paceTitle">Cadence de production</h2><a href="./cadence.html">Voir les graphiques par jour →</a><select id="measure" aria-label="Indicateur par semaine"><option value="done">Vidéos terminées</option><option value="linked">Vidéos liées</option><option value="running">En cours</option><option value="correction">En correction</option><option value="left">Reste à terminer</option></select></div>
 <p>Par semaine du programme, selon les statuts actuels. Les dates de livraison ne sont pas disponibles.</p>
 <div class="paceGrid"><div><div class="paceLine key"><span>Semaine</span><span></span><span>VM</span><span>VDP</span><span>Total</span></div><div id="paceRows"></div></div><div id="paceStats"></div></div>
 </section>

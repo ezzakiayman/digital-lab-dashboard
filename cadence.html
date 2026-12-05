@@ -1,0 +1,12 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cadence quotidienne | Digital Lab</title>
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="production.css?v=3"><link rel="stylesheet" href="cadence.css"><script defer src="cadence.js"></script></head>
+<body><header class="top"><div class="frame masthead"><a class="brand" href="./">Digital Lab</a><nav aria-label="Navigation principale"><a href="./">Production</a><a href="videos.html">Vidéos validées</a><a aria-current="page" href="cadence.html">Cadence</a></nav><div class="sync" id="sync" role="status">Chargement…</div></div></header>
+<main class="frame"><h1>Cadence de production</h1><p>Vidéos terminées par date de création du fichier dans Drive, en heure de Casablanca.</p>
+<form id="controls"><label>Du<input type="date" id="start"></label><label>Au<input type="date" id="end"></label><label>Animateur / responsable<select id="person"></select></label><label>Niveau<select id="level"></select></label><label>Format<select id="kind"></select></label><label>Période<select id="period"></select></label><button type="reset">Réinitialiser</button></form>
+<div id="notice" role="status"></div><div id="report" hidden>
+<div id="metrics"></div>
+<section><div class="cap"><h2>Production par jour</h2><div class="legend"><i></i>VM <i></i>VDP</div></div>
+<div id="readout" aria-live="polite"></div><div class="plot"><div id="axis"></div><div id="scroll"><div id="days"></div></div></div></section>
+<div class="split"><section><h2>Par animateur</h2><div id="people"></div></section><section><h2>Par niveau</h2><div id="levels"></div><h2>Par format</h2><div id="formats"></div></section></div></div>
+<footer>Une vidéo par fichier Drive distinct. Une révision conservant le même fichier garde sa date initiale. La date de création peut différer de la validation. Les jours actifs comptent au moins une vidéo dans la sélection.</footer></main></body></html>
