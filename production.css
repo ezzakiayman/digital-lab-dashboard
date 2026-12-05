@@ -41,3 +41,15 @@ dialog::backdrop{background:var(--deep);opacity:.55}
 .stat .stat-context{color:var(--muted);font-size:12px}.stat.unassigned{--stat:var(--deep);--badge:var(--soft)}
 @media(max-width:900px) and (min-width:521px){.status-board{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:520px){.stat.unassigned{grid-column:1/-1}}
+#cadence{margin:24px 0;padding:clamp(12px,2vw,28px);background:var(--paper);border:1px solid var(--stroke);border-radius:16px;font-variant-numeric:tabular-nums}
+.paceTop,.paceLine,#paceStats>div{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.paceTop{flex-wrap:wrap}#cadence h2{margin:0}#cadence p,#paceStats small{font-size:13px;color:var(--muted);line-height:1.5}
+.paceGrid{display:grid;grid-template-columns:minmax(0,2fr) minmax(285px,1fr);gap:4%;margin-top:20px}
+.paceLine{display:grid;grid-template-columns:68px 1fr 32px 35px 40px;text-align:right;font-size:14px;min-height:35px}
+.paceLine>:first-child{text-align:left}.paceLine>:nth-child(3){color:#08725c}.paceLine>:nth-child(4){color:#4956ad}
+.paceLine.key{font-size:12px;font-weight:700;color:var(--muted)}
+.paceTrack{display:flex;background:var(--soft);height:15px;border-radius:4px;overflow:hidden}
+.bandVM{background:#09856d}.bandVDP{background:#6471cc}
+#paceStats{background:var(--soft);padding:12px 18px;border-radius:12px;align-self:start;font-size:14px}
+#paceStats strong{font-size:21px}#paceStats>div{padding:9px 0;border-bottom:1px solid var(--stroke)}#paceStats small{display:block;margin-top:10px}
+@media(max-width:800px){.paceGrid{grid-template-columns:1fr;gap:16px}.paceLine{gap:4px;grid-template-columns:58px 1fr 22px 28px 32px;font-size:12px}}

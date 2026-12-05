@@ -112,6 +112,7 @@ function render() {
  if(focus==="unassigned")unassigned.focus({preventScroll:true});
  const results=statusRows.filter(matchesStatus)
   .sort((a,b)=>a.period-b.period || a.week-b.week);
+ drawPace(results);
  const scopedTabs=snapshot.scopes.filter(s=>(!period.value || String(s.period)===period.value) && (!week.value || String(s.week)===week.value)).length;
  totalPages=Math.max(1,Math.ceil(results.length/pageSize));
  page=Math.min(page,totalPages);
@@ -192,3 +193,36 @@ id("reload").addEventListener("click",read);
 id("dialog").addEventListener("close",()=>{if(snapshot)render();});
 read();
 setInterval(read,20000);
+
+function drawPace(rows){
+ const weeks=new Map(), metric=id("measure").value;
+ let finished=0;
+ for(const row of rows){
+  const key="P"+row.period+" · S"+row.week;
+  if(!weeks.has(key))weeks.set(key,{VM:0,VDP:0});
+  const state=group(row.status);
+  if(state==="done")finished++;
+  const match=metric==="linked"?Boolean(row.videoLinked??row.video):metric==="left"?state!=="done":state===metric;
+  if(match)weeks.get(key)[row.kind]++;
+ }
+ const chart=id("paceRows"), stats=id("paceStats");
+ chart.replaceChildren(); stats.replaceChildren();
+ if(!rows.length){chart.append(node("p","Aucune ligne pour ces filtres."));return;}
+ const max=Math.max(1,...Array.from(weeks.values(),v=>v.VM+v.VDP));
+ for(const [key,v] of weeks){
+  const line=node("div",undefined,"paceLine"),track=node("div",undefined,"paceTrack");
+  track.setAttribute("aria-hidden","true");
+  for(const k of ["VM","VDP"]){
+   const bar=node("span",undefined,"band"+k);
+   bar.style.width=v[k]*100/max+"%";track.append(bar);
+  }
+  line.append(node("span",key),track,node("span",v.VM),node("span",v.VDP),node("strong",v.VM+v.VDP));
+  chart.append(line);
+ }
+ const fmt=n=>n.toLocaleString("fr-FR",{maximumFractionDigits:1});
+ for(const [label,value] of [["Terminées par semaine",fmt(finished/weeks.size)],["Taux de réalisation",fmt(finished*100/rows.length)+" %"],["Reste à terminer",rows.length-finished]]){
+  const box=node("div");box.append(node("span",label),node("strong",value));stats.append(box);
+ }
+ stats.append(node("small",rows.length+" lignes sur "+weeks.size+" semaine(s) avec données · filtres appliqués"));
+}
+id("measure").addEventListener("change",render);

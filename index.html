@@ -4,8 +4,8 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Suivi de la production des vidéos Digital Lab par période, semaine et statut.">
 <title>Production | Digital Lab</title>
-<link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./production.css?v=2">
-<script src="./production.js?v=2" defer></script>
+<link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./production.css?v=3">
+<script src="./production.js?v=3" defer></script>
 </head>
 <body>
 <header class="top"><div class="frame masthead">
@@ -25,6 +25,11 @@
 <label>Responsable<select id="person"><option value="">Tous les responsables</option></select></label>
 </div>
 <div class="status-board" id="status-board" aria-label="Filtrer par statut"></div>
+<section id="cadence" aria-labelledby="paceTitle">
+<div class="paceTop"><h2 id="paceTitle">Cadence de production</h2><select id="measure" aria-label="Indicateur par semaine"><option value="done">Vidéos terminées</option><option value="linked">Vidéos liées</option><option value="running">En cours</option><option value="correction">En correction</option><option value="left">Reste à terminer</option></select></div>
+<p>Par semaine du programme, selon les statuts actuels. Les dates de livraison ne sont pas disponibles.</p>
+<div class="paceGrid"><div><div class="paceLine key"><span>Semaine</span><span></span><span>VM</span><span>VDP</span><span>Total</span></div><div id="paceRows"></div></div><div id="paceStats"></div></div>
+</section>
 <section class="production-table" aria-labelledby="registry"><div class="table-head"><div><h2 id="registry">Registre des vidéos</h2><p id="count" role="status"></p></div><div class="table-controls"><label>Statut<select id="statusFilter"><option value="">Tous les statuts</option></select></label><label>Rechercher<input id="search" type="search" placeholder="Leçon, fichier, responsable…"></label></div></div>
 <div class="table-scroll" tabindex="0" aria-label="Registre des vidéos"><table><thead><tr><th scope="col">Période / semaine</th><th scope="col">Leçon</th><th scope="col">Niveau</th><th scope="col">Format</th><th scope="col">Responsable</th><th scope="col">Statut</th><th scope="col">Fichiers</th><th scope="col" id="detailHeading" hidden>Détail</th></tr></thead><tbody id="rows"></tbody></table></div>
 <div class="pagination"><button type="button" id="prev">Précédent</button><span id="page"></span><button type="button" id="next">Suivant</button></div></section>
