@@ -1,6 +1,6 @@
 const byId = id => document.getElementById(id);
-const filters = ["week", "kind", "level", "person"].map(byId);
-const [week, kind, level, person] = filters;
+const filters = ["period","week", "kind", "level", "person"].map(byId);
+const [period, week, kind, level, person] = filters;
 const number = new Intl.NumberFormat("fr-FR");
 const clock = new Intl.DateTimeFormat("fr-MA", {
   timeZone: "Africa/Casablanca", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit",
@@ -91,6 +91,10 @@ function svg(tag, props) {
   return node;
 }
 
+function setWeeks(){
+  snapshot.weeks = [...new Set(snapshot.scopes.filter(([p])=>!period.value || p===+period.value).map(([,w])=>w))].sort((a,b)=>a-b);
+  setOptions(week,snapshot.weeks.map(w=>[w,"Semaine "+w]));
+}
 function draw(rows) {
   const chart = byId("chart");
   const focusedWeek = chart.contains(document.activeElement) ? document.activeElement.dataset.week : undefined;
@@ -127,9 +131,26 @@ function draw(rows) {
 
 function render() {
   if (!snapshot) return;
-  const acrossWeeks = snapshot.rows.filter(row =>
+  const base = snapshot.rows.filter(row =>
     (!kind.value || row.kind === kind.value) && (!level.value || row.level === level.value)
     && (!person.value || (row.person || "_") === person.value));
+  const periods=byId("periods");
+  const focused=document.activeElement?.dataset.period;
+  periods.replaceChildren();
+  for(const p of snapshot.periods){
+    const items=base.filter(r=>r.period===p && (!week.value || r.week===+week.value));
+    const vm=items.filter(r=>r.kind==="VM").length;
+    const b=document.createElement("button");
+    b.dataset.period=p;
+    b.setAttribute("aria-pressed",String(p===+period.value));
+    const n=document.createElement("strong");
+    n.textContent=items.length;
+    b.append("Période "+p,n,vm+" VM · "+(items.length-vm)+" VDP");
+    b.onclick=()=>{period.value=+period.value===p?"":String(p);setWeeks();render()};
+    periods.append(b);
+    if(focused===String(p)) b.focus({preventScroll:true});
+  }
+  const acrossWeeks=base.filter(r=>!period.value || r.period===+period.value);
   const rows = acrossWeeks.filter(row => !week.value || String(row.week) === week.value);
   const summary = totals(rows);
   byId("videos").textContent = number.format(summary.videos);
@@ -149,28 +170,27 @@ async function read() {
   loading = true;
   const status = byId("status");
   try {
-    const response = await fetch("https://digital-lab-suivi-production.sablestoat1.chatgpt.site/api/report",{credentials:"omit"});
-    if (!response.ok) throw new Error("Disconnected");
-    const data = await response.json();
-    if (data.snapshot && data.snapshot.updated !== snapshot?.updated) {
-      snapshot = data.snapshot;
-      setOptions(week, snapshot.weeks.map(w => [w, "Semaine " + w]));
+    const response = await fetch("./cadence.json",{cache:"no-store"});
+    if(!response.ok) throw Error();
+    const data=await response.json();
+    if(!data.scopes || !data.rows.every(r=>r.length===8))throw Error();
+    if(data.updated!==snapshot?.updated){
+      snapshot={updated:data.updated,scopes:data.scopes,periods:[...new Set(data.scopes.map(s=>s[0]))],
+        rows:data.rows.map(([,person,level,kind,period,week,slides,millis])=>({
+          person,level,kind,period,week,slides,millis,videos:1,slideCoverage:+!!slides,timeCoverage:+!!millis}))};
+      setOptions(period,snapshot.periods.map(p=>[p,"Période "+p]));
+      setWeeks();
       const names = Array.from(new Set(snapshot.rows.map(row => row.person)));
       names.sort((a, b) => !a || !b ? Number(!a) - Number(!b) : a.localeCompare(b, "fr"));
       setOptions(person, names.map(name => [name || "_", name || missing]));
       filters.forEach(control => control.disabled = false);
       render();
     }
-    status.textContent = data.refreshing ? "Synchronisation…" : data.error
-      ? (snapshot ? "Dernières données · " + clock.format(new Date(snapshot.updated)) : "En attente de la première synchronisation")
-      : snapshot ? "Mis à jour " + clock.format(new Date(snapshot.updated)) : "Connexion à Google…";
-    if (data.error && !snapshot) byId("ranking").rows[0].cells[0].textContent = "Les données apparaîtront après la première synchronisation du poste Digital Lab.";
-    status.title = snapshot ? "Heure de Casablanca. Synchronisation automatique toutes les "
-      + (snapshot.interval / 60) + " minutes." : status.textContent;
-    status.classList.toggle("warning", data.error);
-    byId("refresh").disabled = data.refreshing;
+    status.textContent="Données du "+clock.format(new Date(snapshot.updated));
+    status.title="Dernière modification publiée · Casablanca";
+    status.classList.remove("warning");
   } catch {
-    status.textContent = "Serveur local indisponible";
+    status.textContent = "Actualisation indisponible";
     status.classList.add("warning");
     byId("refresh").disabled = false;
   } finally {
@@ -178,11 +198,11 @@ async function read() {
   }
 }
 
-for (const control of filters) control.addEventListener("change", render);
+for (const control of filters) control.addEventListener("change", ()=>{if(control===period)setWeeks();render()});
 byId("reset").addEventListener("click", () => {
   for (const control of filters) control.value = "";
   render();
-  week.focus();
+  setWeeks();period.focus();
 });
 for (const button of document.querySelectorAll("[data-sort]")) {
   button.addEventListener("click", () => {

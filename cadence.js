@@ -81,7 +81,7 @@ async function read(){
   filters.forEach((k,i)=>{
    const select=el(k),old=select.value;
    select.replaceChildren(new Option(['Tous les animateurs','Tous','Tous','Toutes'][i],''));
-   for(const v of [...new Set(rows.map(r=>r[i+1]))].sort()){
+   for(const v of [...new Set(k==="period" && data.scopes ? data.scopes.map(s=>s[0]) : rows.map(r=>r[i+1]))].sort()){
     select.add(new Option([v||'Non renseigné',v+'AC',v,'P'+v][i],v||'_'));
    }
    if([...select.options].some(o=>o.value===old))select.value=old;

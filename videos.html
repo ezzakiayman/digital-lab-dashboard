@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Suivi des vidéos, des storyboards et des durées par personne pour Digital Lab.">
 <title>Suivi de production | Digital Lab</title>
-<link rel="stylesheet" href="./style.css?v=2">
-<script src="./app.js" defer></script>
+<link rel="stylesheet" href="./style.css?v=14">
+<script src="./app.js?v=14" defer></script>
 </head>
 <body>
 <header class="top">
@@ -23,12 +23,13 @@
  <section class="overview" aria-labelledby="title">
   <div class="intro"><h1 id="title">Suivi de production</h1><p>Vidéos validées, storyboards et durée par personne.</p><a class="production-shortcut" href="./?non-attribues=1">Storyboards non attribués</a></div>
   <div class="filters" aria-label="Filtres du rapport">
-   <label>Période<select id="week" disabled><option value="">Semaines 1 à 5</option></select></label>
+   <label>Période<select id="period" disabled><option value="">Toutes les périodes</option></select></label>
+   <label>Semaine<select id="week" disabled><option value="">Toutes les semaines</option></select></label>
    <label>Format<select id="kind" disabled><option value="">VM et VDP</option><option>VM</option><option>VDP</option></select></label>
    <label>Niveau<select id="level" disabled><option value="">Tous les niveaux</option><option value="1">1AC</option><option value="2">2AC</option><option value="3">3AC</option></select></label>
    <label>Personne<select id="person" disabled><option value="">Toute l’équipe</option></select></label>
   </div>
-  <dl class="totals">
+  <div id="periods" aria-label="Vidéos validées par période"></div><dl class="totals">
    <div><dt>Vidéos validées</dt><dd id="videos">…</dd><span id="breakdown">VM et VDP</span></div>
    <div><dt>Diapositives</dt><dd id="slides">…</dd><span id="slide-coverage">Total des storyboards</span></div>
    <div><dt>Durée des vidéos</dt><dd id="duration">…</dd><span id="time-coverage">Durée cumulée</span></div>
@@ -51,7 +52,7 @@
    <p class="help">Sélectionnez une semaine pour l’isoler.</p>
   </section>
  </div>
- <footer>Source Google Sheets et Drive. Le statut « Terminé » compte comme validé.</footer>
+ <footer>Source Google Sheets et Drive. Vidéos liées et validées, comptées une fois par fichier Drive. Les périodes sans vidéo validée restent disponibles.</footer>
  <noscript>Activez JavaScript pour afficher les données du suivi.</noscript>
 </main>
 </body>
